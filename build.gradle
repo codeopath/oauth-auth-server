@@ -1,0 +1,40 @@
+plugins {
+	id 'java'
+	// Staying on Spring Boot 3.4.x here because Spring Authorization Server does not yet
+	// have a Spring Boot 4 / Spring Security 7 compatible release. The auth server is a
+	// standalone HTTP service that issues JWTs — its Boot version is completely independent
+	// of the resource-server and client-server (which stay on Spring Boot 4.x).
+	id 'org.springframework.boot' version '3.4.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.sudipto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		// Spring Boot 3.4.x / Spring Framework 6.2.x bundles ASM 9.7, which only supports
+		// class files up to Java 23 (major version 67). Java 25 (major version 69) causes
+		// "Unsupported class file major version 69" at startup. Use Java 21 (LTS).
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Spring Authorization Server 1.4.x (managed by Spring Boot 3.4.x BOM)
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-authorization-server'
+	// Spring Boot 3.x uses 'spring-boot-starter-web', not 'spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	// Lombok removed: incompatible with Java 25 (uses internal javac TypeTag API that no longer exists)
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
